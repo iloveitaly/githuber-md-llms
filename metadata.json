@@ -1,0 +1,13 @@
+{
+  "description": "WordPress companion plugin for WP Githuber MD that serves raw Markdown endpoints at /<slug>.md alongside /llms.txt and /llms-full.txt.",
+  "homepage": "https://github.com/iloveitaly/githuber-md-llms",
+  "keywords": [
+    "wordpress",
+    "wordpress-plugin",
+    "markdown",
+    "llms-txt",
+    "llm",
+    "ai-agents",
+    "githuber-md"
+  ]
+}
