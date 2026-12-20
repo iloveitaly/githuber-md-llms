@@ -381,6 +381,13 @@ function render_alternate_link(): void {
     echo '<link rel="alternate" type="text/markdown" href="' . esc_url(build_markdown_url($post)) . '" />' . "\n";
 }
 
+// discard active page-cache and ssl output buffers so callbacks cannot mutate raw markdown after content-length is set
+function discard_output_buffers(): void {
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+}
+
 function send_markdown_response(string $body, ?string $canonical_url = null, ?int $last_modified = null): void {
     $etag = '"' . md5($body) . '"';
     $length = strlen($body);
@@ -389,6 +396,7 @@ function send_markdown_response(string $body, ?string $canonical_url = null, ?in
         send_not_modified($etag, $last_modified);
     }
 
+    discard_output_buffers();
     send_markdown_headers($canonical_url, $etag, $last_modified, $length);
 
     if (is_head_request()) {
@@ -409,6 +417,7 @@ function stream_markdown_file(string $path): void {
         send_not_modified($etag, $mtime);
     }
 
+    discard_output_buffers();
     send_markdown_headers(null, $etag, $mtime, $size);
 
     if (is_head_request()) {
@@ -437,6 +446,7 @@ function send_markdown_headers(?string $canonical_url, string $etag, ?int $last_
 }
 
 function send_not_modified(string $etag, ?int $last_modified): void {
+    discard_output_buffers();
     status_header(304);
     header('ETag: ' . $etag);
 
